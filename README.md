@@ -6,7 +6,7 @@ Deadline: **27 Dec 2026, 11:59 PM IST**. The live submission must remain availab
 
 ## Status
 
-Stage 1 is approved. Stage 2 now has a local authenticated MCP transport with one temporary read-only `whoami` tool. Deployment and live acceptance are pending Render access. M1–M6 and G1–G3 are not complete. No ordering eval results exist yet.
+Stage 1 is approved. Stage 2's one-tool authenticated MCP transport has passed live HTTP and official Inspector CLI checks in modern and legacy modes. Stage 3 is on hold until Joe confirms. M1–M6 and G1–G3 are not complete. No ordering eval results exist yet.
 
 - [Brief](docs/BRIEF.md): source of truth, including confirmed 50% project / 50% walkthrough scoring.
 - [Plan](docs/PLAN.md): build one stage at a time, with checks and approval between stages.
@@ -69,4 +69,6 @@ The automated Inspector tests isolate client configuration and OAuth state in te
 
 See [Stage 2 deployment](docs/STAGE2_DEPLOYMENT.md). `render.yaml` explicitly selects `plan: free`, creates no database, and disables automatic deployment between approved stages. Runtime health is `GET /health`; authenticated Streamable HTTP is exactly `/mcp` with no trailing-slash redirect. The public MCP origin is taken from `PUBLIC_BASE_URL`, or Render's automatic `RENDER_EXTERNAL_URL`.
 
-**Live URL: pending.** Render is not connected in the current session. Neither live Inspector acceptance nor persistent auth is complete. No paid resource, external monitor or model integration has been enabled.
+**Live origin:** https://twiggy-genie-qdpl.onrender.com — health at `/health`, MCP at `/mcp`.
+
+Live checks passed: health 200 with both no-store headers; authenticated MCP list/call 200 without redirects; missing and invalid tokens 401; Inspector modern/legacy list and call exit 0, invalid credentials exit 3. Identity matched the authorized local descriptor. The actual `-qdpl` Host is accepted, so no server configuration change was needed. Remote expired-token and second-user checks remain untested (covered locally); persistent auth remains Stage 3. Render's account plan was not inspected; the committed blueprint explicitly selects free. No monitor or model integration was enabled by this session.

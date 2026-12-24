@@ -22,7 +22,7 @@ Official references checked on 24 Dec 2026:
 - [Render automatic external URL](https://render.com/docs/environment-variables)
 - [Render free-service limitations](https://render.com/docs/free)
 
-## When Render access is connected
+## Deployment setup reference
 
 Create the free web service from this repository's blueprint. Do not select a paid workspace upgrade, paid service plan, charging trial, or Render database. Abort if the interface requires payment or a charging trial. Neon free is reserved for Stage 3; no database is necessary for this slice.
 
@@ -30,7 +30,7 @@ Render supplies `RENDER_EXTERNAL_URL`. If setting `PUBLIC_BASE_URL` explicitly, 
 
 Generate a new synthetic token for that origin using the helper's `--base-url` option in a fresh protected directory. Configure `MCP_BOOTSTRAP_CREDENTIALS` from the generated hash descriptor, not the raw token. Keep `.inspector/token.txt` and `.inspector/client.json` local and owner-only. Do not paste credentials into chat, git, screenshots, URLs or deployment logs.
 
-The live acceptance requires Inspector tools/list and whoami to succeed with the valid token, missing/invalid/expired credentials to be refused, identity isolation, and uncached health at the actual Render URL. A local pass does not satisfy this gate. Joe will separately configure the approved free ten-minute health monitor; no monitor is created by this project. Free hosting and a monitor do not guarantee uptime.
+The full live acceptance requires Inspector tools/list and whoami to succeed with the valid token, missing/invalid/expired credentials to be refused, identity isolation, and uncached health at the actual Render URL. A local pass does not satisfy a live gate. Remote expired-token and second-user isolation are not yet tested; no additional credential was configured on the deployment during verification. Joe will separately configure the approved free ten-minute health monitor; no monitor is created by this project. Free hosting and a monitor do not guarantee uptime.
 
 ## Evidence so far
 
@@ -42,4 +42,38 @@ Inspector legacy invalid token: refused (exit 3)
 27 passed in 3.13s
 ```
 
-Ruff passed. Python and Inspector frozen lockfile installs passed. `render.yaml` passed structural validation against Render's official draft-2020-12 schema (the unused URI format was not checked). **Deployment is not yet performed or live-verified:** the Render plugin is not connected and browser access is unavailable.
+Ruff passed. Python and Inspector frozen lockfile installs passed. `render.yaml` passed structural validation against Render's official draft-2020-12 schema (the unused URI format was not checked).
+
+## Live verification
+
+Joe supplied `https://twiggy-genie-qdpl.onrender.com` and authorized reading the local `.inspector/` credentials. The local client URL was corrected to that origin's `/mcp`; the raw token and configured identity were not printed. The token matched its local descriptor and was unexpired when checked. Temporary Inspector configs were removed afterward.
+
+| Probe | Observed result |
+|---|---|
+| GET `/health`, repeated | 200, `{ "status": "ok" }`; Cache-Control and CDN-Cache-Control both no-store |
+| POST `/mcp`, missing token | 401, no redirect |
+| POST `/mcp`, random invalid token | 401, no redirect |
+| POST `/mcp`, valid tools/list | 200, exactly whoami, no redirect |
+| POST `/mcp`, valid whoami | 200, returned identity matched local descriptor |
+| Actual Inspector modern and legacy | tools/list and tools/call exit 0; identity matched descriptor |
+| Actual Inspector invalid-token calls | Exit 3, authentication refused, in both modes |
+
+These requests used the real `twiggy-genie-qdpl.onrender.com` Host successfully. No server source/configuration fix was needed. The Render account plan and GUI were not inspected; the blueprint still explicitly uses free. Remote expired-token and second-user isolation are not claimed. Stage 3 remains on hold until Joe confirms.
+
+## Test it yourself in Inspector
+
+From the repo root, run the installed pinned Inspector with the existing ignored config:
+
+```sh
+.tools/bun/bin/bun --bun node_modules/@modelcontextprotocol/inspector/clients/launcher/build/index.js \
+  --web --config .inspector/client.json --server twiggy
+```
+
+Use `bun` instead of `.tools/bun/bin/bun` if Bun 1.5.0 is already on PATH. The command starts the local Inspector UI for your manual test; it is not a background service.
+
+1. Open the Inspector's local browser address if it does not open automatically.
+2. Select the configured `twiggy` server. The endpoint must be `https://twiggy-genie-qdpl.onrender.com/mcp`, using Streamable HTTP. The file supplies the Authorization header; do not paste the JSON array as a token.
+3. Connect, open Tools, and list tools. Expect exactly `whoami`.
+4. Call `whoami` with no arguments (`{}`). Expect the synthetic `user_id` from your local bootstrap descriptor.
+5. For a failure check, disconnect, temporarily replace the Authorization header with `Bearer intentionally-invalid-token`, and reconnect. Expect authentication refusal/401. Restore the file-backed credential afterward.
+6. Stop the Inspector terminal with Ctrl-C when finished. Tokens expire at the descriptor's expires_at; never post tokens or credential screenshots.

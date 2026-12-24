@@ -49,3 +49,24 @@ bun scripts/check_secrets.ts
 ```
 
 Tests launch disposable localhost servers and stop them afterward. The secret check examines staged blobs for known credential patterns and `.env` files; it is not a guarantee against every possible secret format. Run it before every commit and inspect the staged diff.
+
+Verified locally on 24 Dec 2026: **27 tests passed in 3.13s**, plus Ruff. Includes real Inspector CLI tool listing/calls and invalid-token refusal in modern and legacy modes. These are transport/auth checks, not M6 ordering evals or live-deployment evidence.
+
+## Connect MCP Inspector
+
+With the local server running, use the generated protected config:
+
+```sh
+bun --bun node_modules/@modelcontextprotocol/inspector/clients/launcher/build/index.js --cli \
+  --config .inspector/client.json --server twiggy --method tools/list --format json
+bun --bun node_modules/@modelcontextprotocol/inspector/clients/launcher/build/index.js --cli \
+  --config .inspector/client.json --server twiggy --method tools/call --tool-name whoami --format json
+```
+
+The automated Inspector tests isolate client configuration and OAuth state in temporary files and do not use personal client profiles. Set `BUN_EXECUTABLE` if Bun is not on PATH. Test tokens are disposable synthetic identities, not real accounts.
+
+## Render deployment
+
+See [Stage 2 deployment](docs/STAGE2_DEPLOYMENT.md). `render.yaml` explicitly selects `plan: free`, creates no database, and disables automatic deployment between approved stages. Runtime health is `GET /health`; authenticated Streamable HTTP is exactly `/mcp` with no trailing-slash redirect. The public MCP origin is taken from `PUBLIC_BASE_URL`, or Render's automatic `RENDER_EXTERNAL_URL`.
+
+**Live URL: pending.** Render is not connected in the current session. Neither live Inspector acceptance nor persistent auth is complete. No paid resource, external monitor or model integration has been enabled.

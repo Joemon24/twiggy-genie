@@ -33,12 +33,12 @@ Stage 2 only: one read-only diagnostic MCP tool, bearer authentication, database
 
 | ID | Criterion | Falsifying probe | Status |
 |---|---|---|---|
-| S2-1 | `/health` returns public, uncached liveness without database or model access. | HTTP test with no database/model config; require both cache-control headers. | Pending |
+| S2-1 | `/health` returns public, uncached liveness without database or model access. | HTTP test with no database/model config; require both cache-control headers. | Passed: test_health_is_public_uncached_and_needs_no_database_or_model |
 | S2-2 | `/mcp` speaks Streamable HTTP at the exact path without redirect. | Official SDK and Inspector tool-list/call over real HTTP. | Pending |
-| S2-3 | Missing, invalid and expired bearer credentials cannot execute a tool. | HTTP auth tests for each case. | Pending |
-| S2-4 | Tool identity derives only from the verified token and stays isolated across users. | Concurrent HTTP calls for two users; attempted argument spoof. | Pending |
-| S2-5 | The diagnostic tool exposes typed input/output and no credentials. | Inspect tool schemas and structured response. | Pending |
-| S2-6 | Host/origin checks remain enabled for the configured deployment. | Untrusted Host and Origin HTTP requests. | Pending |
+| S2-3 | Missing, invalid and expired bearer credentials cannot execute a tool. | HTTP auth tests for each case. | Passed: test_mcp_rejects_bad_credentials (9 cases) |
+| S2-4 | Tool identity derives only from the verified token and stays isolated across users. | Concurrent HTTP calls for two users; attempted argument spoof. | Passed: concurrent callers and argument-spoof tests |
+| S2-5 | The diagnostic tool exposes typed input/output and no credentials. | Inspect tool schemas and structured response. | Passed: official SDK schema/result tests |
+| S2-6 | Host/origin checks remain enabled for the configured deployment. | Untrusted Host and Origin HTTP requests. | Passed locally: test_untrusted_host_and_origin_are_refused |
 | S2-7 | Dependencies resolve together and are exactly locked. | Frozen uv sync, lint and tests. | Pending |
 | S2-8 | Free-only Render deployment passes authenticated Inspector and negative auth checks remotely. | Real live endpoint checks; no local substitute. | Blocked: Render connection unavailable |
 
@@ -58,4 +58,4 @@ Stage 2 only: one read-only diagnostic MCP tool, bearer authentication, database
 
 ## Status
 
-Stage 1 docs/data pushed in `499040f`. Stage 2 criteria recorded before application code. Live acceptance is pending; no stage completion claim.
+Stage 1 docs/data pushed in `499040f`; compatible dependencies in `fa38f2d`. First application slice: 25 local tests passed in 4.85s; Ruff passed. Inspector and live acceptance are pending; no stage completion claim.

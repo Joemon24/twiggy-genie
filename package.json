@@ -1,0 +1,8 @@
+{
+  "name": "twiggy-genie-tooling",
+  "private": true,
+  "packageManager": "bun@1.5.0",
+  "devDependencies": {
+    "@modelcontextprotocol/inspector": "2.20.0"
+  }
+}

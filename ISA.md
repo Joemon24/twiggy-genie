@@ -1,6 +1,6 @@
 ---
 phase: climbing
-milestone: stage-2
+milestone: stage-3
 ---
 
 # Twiggy Genie acceptance criteria
@@ -19,7 +19,7 @@ The approved brief and staged plan define the destination; each stage delivers a
 - Free deployment and honest resumable evals remain usable through 31 Jan 2027.
 
 ### L1
-Implement M1–M6 and G1–G3 in the approved build order in `docs/PLAN.md`. Keep required endpoints/tool names exact, preserve supplied dataset IDs, and report fixture conflicts separately. No bonus work until the required scope works on the live link. Stop between stages for Joe's approval.
+Implement M1–M6 and G1–G3 in the approved build order in `docs/PLAN.md`. Keep required endpoints/tool names exact, preserve supplied dataset IDs, and report fixture conflicts separately. No bonus work until the required scope works on the live link. Joe authorized Stage 3 and then Stage 4 without an intervening approval on 25 Dec 2026; stop only for missing decisions or credentials.
 
 ## Vision
 
@@ -27,7 +27,7 @@ Joe can explain and demonstrate why an authenticated assistant can act for exact
 
 ## Scope of this milestone
 
-Stage 2 only: one read-only diagnostic MCP tool, bearer authentication, database-free health, free Render deployment configuration, and a real MCP Inspector connection. Stage 3 introduces persistent users, profiles and the eval-token endpoint; no commerce responses are fabricated in Stage 2.
+Stage 3: Neon-compatible Postgres schema, repeatable dataset seed, profiles, fresh-user eval tokens, database-backed MCP tokens, backend signup/login/logout and current profile. Stage 4 follows after Stage 3 verification: search/menu/cart/preview/place and enforced guardrails. No frontend, agent, tracking or bonus implementation in these stages. Expired manual bootstrap-token testing is skipped as Joe requested; automated checks issue fresh disposable tokens.
 
 ## Criteria and test strategy
 
@@ -41,14 +41,23 @@ Stage 2 only: one read-only diagnostic MCP tool, bearer authentication, database
 | S2-6 | Host/origin checks remain enabled for the configured deployment. | Untrusted Host and Origin HTTP requests. | Passed locally: test_untrusted_host_and_origin_are_refused |
 | S2-7 | Dependencies resolve together and are exactly locked. | Frozen uv sync, lint and tests. | Passed: frozen uv/Bun installs; Ruff; 27 tests |
 | S2-8 | Free-only Render deployment passes authenticated Inspector and negative auth checks remotely. | Real live endpoint checks; no local substitute. | Live protocol passed at https://twiggy-genie-qdpl.onrender.com/mcp: modern/legacy Inspector list/call exit 0; invalid token exit 3; missing/invalid HTTP 401; health HTTP 200/no-store. Blueprint is free; account plan not inspected. |
+| S3-1 | Database schema preserves catalogue IDs, money in paise and user ownership constraints. | SQLAlchemy schema and database constraint probes; real Postgres before live completion. | Local SQLite constraints passed; Postgres pending |
+| S3-2 | Repeat seeding preserves 120 restaurants and 3,000 dishes without duplicates or overwriting orders/users. | Seed twice; compare source fields, counts and existing account data. | Five local database tests passed; every source row compared; Neon pending |
+| S3-3 | Every valid eval request creates a distinct user/profile and an opaque bearer token. | Two equal requests create different users; token hashes only in storage; rejected input leaves no rows. | Pending |
+| S3-4 | MCP authentication uses unexpired, unrevoked database tokens; bootstrap credentials grant no access. | Fresh, invalid, expired, revoked and cross-user MCP probes. | Pending |
+| S3-5 | Signup/login use Argon2 password hashes and secure browser sessions with logout/revocation. | Correct/wrong passwords, duplicate signup, cookie flags, profile ownership, logout and CSRF probes. | Pending |
+| S3-6 | Health remains database-free even with unavailable Postgres. | Disconnect/forbid DB connect and require uncached health response. | Pending |
+| S3-7 | Neon integration and live token/auth flow work on the selected free services. | Actual Neon connection/seed and deployed eval-token-to-MCP call; sanitized outputs. | Blocked: Neon connection not yet available |
 
 ## Anti-criteria
 
 - No secrets, local credential files or personal configuration in commits or logs.
-- No paid service, paid model call, charging trial, background monitor or Stage 3 implementation.
+- No paid service, paid model call, charging trial, background monitor, Stage 5 implementation or leaked credentials.
 - No claim that local tests establish live deployment or complete M3.
 
 ## Decisions
+
+- On 25 Dec Joe authorized Stage 3 and continuation into Stage 4 after Stage 3, without waiting unless a decision or secret is needed. Neon is not connected yet; schema and deterministic local tests can proceed. SQLite checks are explicitly labelled local logic checks, never proof of Postgres locking or live integration.
 
 - Joe approved Stage 1 and the Python stack, free Render plus Neon, Gemini plus configurable Groq free fallback, and assumptions in `docs/DATA_AUDIT.md` on 24 Dec 2026.
 - Stage 2 uses expiring hashed bootstrap credentials for separate synthetic identities. Database-backed token issuance/revocation remains Stage 3. No default token grants access.

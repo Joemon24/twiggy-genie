@@ -1,5 +1,9 @@
 # AI usage log
 
+## 25 Dec — Stage 3
+
+Codex checked current SQLAlchemy, Psycopg, Neon and FastAPI security documentation, pinned database/password-hashing dependencies, and added account/catalogue schema and a repeatable seed command. Five local SQLite checks passed in 2.41s, including two complete seeds and comparison of every source field, account preservation, foreign keys and diet constraints. This is not real Postgres or Neon evidence. Neon connection is pending; no secrets, paid services or model calls were used.
+
 | Date | Assistance | Verification / limits |
 |---|---|---|
 | 2026-12-24 | Codex assisted with reading the brief/plan, inspecting every JSON/CSV dataset, summarizing all intents, checking public hosting/LLM/MCP documentation, and drafting the Stage 1 findings. | Read-only Node probes verified counts, IDs, relationships, types and CSV parity; no application tests, model calls or eval success metrics. Joe approved Stage 1 and selected the Python stack and free-only providers. |

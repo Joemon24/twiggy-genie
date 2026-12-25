@@ -6,7 +6,7 @@ Deadline: **27 Dec 2026, 11:59 PM IST**. The live submission must remain availab
 
 ## Status
 
-Stage 1 is approved. Stage 2's one-tool authenticated MCP transport has passed live HTTP and official Inspector CLI checks in modern and legacy modes. Stage 3 is on hold until Joe confirms. M1–M6 and G1–G3 are not complete. No ordering eval results exist yet.
+Stage 1 is approved. Stage 2's one-tool authenticated MCP transport passed live HTTP and official Inspector CLI checks. Stage 3 is authorized and in progress: database schema and repeatable catalogue seed have local tests; Neon integration and database auth are pending. Stage 4 will follow without an intervening approval, except for missing decisions or credentials. M1–M6 and G1–G3 are not complete. No ordering eval results exist yet.
 
 - [Brief](docs/BRIEF.md): source of truth, including confirmed 50% project / 50% walkthrough scoring.
 - [Plan](docs/PLAN.md): build one stage at a time, with checks and approval between stages.

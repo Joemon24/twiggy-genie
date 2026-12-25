@@ -15,3 +15,4 @@ coverage/
 htmlcov/
 .inspector/
 .tools/
+.local/

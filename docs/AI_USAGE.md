@@ -2,6 +2,8 @@
 
 ## 25 Dec — Stage 3
 
+The account slice replaces bootstrap auth with database-backed token verification and adds fresh-user eval tokens, signup/login/logout and profile ownership. Passwords are Argon2id hashes; tokens are random opaque values stored only as SHA-256 hashes. Ruff passed and 55 local tests passed in 3.81s, including a real HTTP eval-token-to-official-MCP-client round trip, expired/revoked token rejection, cookie Origin checks, persisted sessions and DB-free health with connection access forbidden. SQLite is only local test storage; Neon and live Stage 3 are still pending. The expired manual token was not read or used; automated Inspector checks mint disposable test records. No secret or model call was printed or committed.
+
 Codex checked current SQLAlchemy, Psycopg, Neon and FastAPI security documentation, pinned database/password-hashing dependencies, and added account/catalogue schema and a repeatable seed command. Five local SQLite checks passed in 2.41s, including two complete seeds and comparison of every source field, account preservation, foreign keys and diet constraints. This is not real Postgres or Neon evidence. Neon connection is pending; no secrets, paid services or model calls were used.
 
 | Date | Assistance | Verification / limits |

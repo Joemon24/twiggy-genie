@@ -1,34 +1,31 @@
-"""Expiring hashed credentials for Stage 2 only; persistent sessions arrive in Stage 3."""
+"""MCP bearer verification against the same persistent sessions used by the browser."""
 
-import hashlib
-import secrets
-import time
-
+import anyio
 from mcp.server.auth.provider import AccessToken
+from sqlalchemy.exc import SQLAlchemyError
 
+from twiggy_genie.accounts import resolve_session
 from twiggy_genie.config import Settings
+from twiggy_genie.database import Database
 
 
-class BootstrapTokenVerifier:
-    def __init__(self, settings: Settings):
+class DatabaseTokenVerifier:
+    def __init__(self, settings: Settings, database: Database | None):
         self.settings = settings
+        self.database = database
 
     async def verify_token(self, token: str) -> AccessToken | None:
-        if not 32 <= len(token) <= 256:
+        if self.database is None or not 32 <= len(token) <= 256:
             return None
-        digest = hashlib.sha256(token.encode()).hexdigest()
-        for entry in self.settings.bootstrap_credentials:
-            if (
-                secrets.compare_digest(digest, entry.token_sha256)
-                and entry.expires_at > time.time()
-            ):
-                return AccessToken(
-                    token=token,
-                    client_id="twiggy-bootstrap",
-                    subject=entry.user_id,
-                    scopes=["identity:read"],
-                    expires_at=entry.expires_at,
-                    resource=self.settings.mcp_url,
-                    claims={"iss": self.settings.public_base_url},
-                )
-        return None
+        try:
+            record = await anyio.to_thread.run_sync(resolve_session, self.database, token)
+        except SQLAlchemyError:
+            # Fail closed without logging a connection string or exposing DB errors to clients.
+            return None
+        if record is None:
+            return None
+        return AccessToken(
+            token=token, client_id="twiggy", subject=record.user_id,
+            scopes=["commerce"], expires_at=record.expires_at,
+            resource=self.settings.mcp_url, claims={"iss": self.settings.public_base_url},
+        )

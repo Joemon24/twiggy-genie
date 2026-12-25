@@ -10,5 +10,5 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.11
-      - key: MCP_BOOTSTRAP_CREDENTIALS
+      - key: DATABASE_URL
         sync: false

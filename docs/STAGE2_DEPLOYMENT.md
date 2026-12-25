@@ -1,5 +1,7 @@
 # Stage 2 — free Render deployment
 
+Historical Stage 2 reference. Stage 3 retires the bootstrap generator and credentials; current setup and token endpoints are in the root README. Do not use the old bootstrap procedure for the current backend.
+
 ## Design and boundary
 
 FastAPI owns `/health` and the application lifespan. The official MCP SDK owns `/mcp` and its bearer authentication; FastAPI route dependencies do not protect a mounted MCP application. The exact mount avoids an HTTPS-to-HTTP or trailing-slash redirect. Explicit Host/Origin allowlists come from the public origin; DNS-rebinding protection remains enabled.

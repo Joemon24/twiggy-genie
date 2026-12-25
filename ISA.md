@@ -43,10 +43,10 @@ Stage 3: Neon-compatible Postgres schema, repeatable dataset seed, profiles, fre
 | S2-8 | Free-only Render deployment passes authenticated Inspector and negative auth checks remotely. | Real live endpoint checks; no local substitute. | Live protocol passed at https://twiggy-genie-qdpl.onrender.com/mcp: modern/legacy Inspector list/call exit 0; invalid token exit 3; missing/invalid HTTP 401; health HTTP 200/no-store. Blueprint is free; account plan not inspected. |
 | S3-1 | Database schema preserves catalogue IDs, money in paise and user ownership constraints. | SQLAlchemy schema and database constraint probes; real Postgres before live completion. | Local SQLite constraints passed; Postgres pending |
 | S3-2 | Repeat seeding preserves 120 restaurants and 3,000 dishes without duplicates or overwriting orders/users. | Seed twice; compare source fields, counts and existing account data. | Five local database tests passed; every source row compared; Neon pending |
-| S3-3 | Every valid eval request creates a distinct user/profile and an opaque bearer token. | Two equal requests create different users; token hashes only in storage; rejected input leaves no rows. | Pending |
-| S3-4 | MCP authentication uses unexpired, unrevoked database tokens; bootstrap credentials grant no access. | Fresh, invalid, expired, revoked and cross-user MCP probes. | Pending |
-| S3-5 | Signup/login use Argon2 password hashes and secure browser sessions with logout/revocation. | Correct/wrong passwords, duplicate signup, cookie flags, profile ownership, logout and CSRF probes. | Pending |
-| S3-6 | Health remains database-free even with unavailable Postgres. | Disconnect/forbid DB connect and require uncached health response. | Pending |
+| S3-3 | Every valid eval request creates a distinct user/profile and an opaque bearer token. | Two equal requests create different users; token hashes only in storage; rejected input leaves no rows. | Passed locally: account tests and real HTTP eval-to-MCP round trip |
+| S3-4 | MCP authentication uses unexpired, unrevoked database tokens; bootstrap credentials grant no access. | Fresh, invalid, expired, revoked and cross-user MCP probes. | Passed locally: real SDK/Inspector fixtures now use database records; expiry/revocation and retired-bootstrap tests |
+| S3-5 | Signup/login use Argon2 password hashes and secure browser sessions with logout/revocation. | Correct/wrong passwords, duplicate signup, cookie flags, profile ownership, logout and CSRF probes. | Passed locally: account/cookie/CSRF tests |
+| S3-6 | Health remains database-free even with unavailable Postgres. | Disconnect/forbid DB connect and require uncached health response. | Passed: engine.connect forbidden and health still 200/no-store |
 | S3-7 | Neon integration and live token/auth flow work on the selected free services. | Actual Neon connection/seed and deployed eval-token-to-MCP call; sanitized outputs. | Blocked: Neon connection not yet available |
 
 ## Anti-criteria
@@ -67,6 +67,8 @@ Stage 3: Neon-compatible Postgres schema, repeatable dataset seed, profiles, fre
 - Work remains in one session as requested. Project tests provide deterministic checks; no model-based review or automated personal infrastructure is assumed available.
 
 ## Status
+
+25 Dec Stage 3: schema/seed slice pushed as b7c0b35. Database-token/account slice passed 55 local tests in 3.81s and Ruff; Neon/live integration remains blocked on connection access. Bootstrap auth is retired; the manual expired-token check is skipped. Stage 4 will follow after Stage 3 verification once the missing integration is available.
 
 Recovery verification: the repository was relocated outside iCloud Desktop. The virtual environment was recreated with Python 3.13.11 and uv sync --frozen; Ruff passed and all 27 tests passed in 5.47s, including actual Inspector modern/legacy calls and invalid-token refusal. The pending verification docs are ready for commit; Stage 3 remains on hold. No application code/configuration changed.
 

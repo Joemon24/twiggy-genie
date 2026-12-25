@@ -1,14 +1,7 @@
 """Stage 2 contract probes over a real local HTTP server, with disposable identities."""
 
 import asyncio
-import hashlib
-import json
-import os
 import secrets
-import subprocess
-import sys
-import time
-from pathlib import Path
 
 import httpx
 import httpx2
@@ -16,7 +9,7 @@ import pytest
 from mcp import Client
 from pydantic import ValidationError
 
-from twiggy_genie.config import BootstrapCredential, Settings
+from twiggy_genie.config import Settings
 
 
 class BearerAuth(httpx2.Auth):
@@ -125,9 +118,9 @@ def test_no_redirect_on_mcp(server):
 
 
 def test_empty_config_denies_access():
-    from twiggy_genie.auth import BootstrapTokenVerifier
+    from twiggy_genie.auth import DatabaseTokenVerifier
 
-    verifier = BootstrapTokenVerifier(Settings())
+    verifier = DatabaseTokenVerifier(Settings(), None)
     assert asyncio.run(verifier.verify_token(secrets.token_urlsafe(32))) is None
 
 
@@ -140,26 +133,6 @@ def test_invalid_public_origins_fail_configuration(url):
         Settings(public_base_url=url)
 
 
-def test_duplicate_credentials_cannot_identify_two_users():
-    entry = BootstrapCredential(token_sha256="a" * 64, user_id="alice", expires_at=1)
-    with pytest.raises(ValidationError):
-        Settings(bootstrap_credentials=[entry, entry.model_copy(update={"user_id": "bob"})])
-
-
-def test_token_generator_keeps_credentials_off_stdout_and_protects_files(tmp_path):
-    root = Path(__file__).resolve().parents[1]
-    result = subprocess.run(
-        [sys.executable, str(root / "scripts/create_test_token.py")],
-        cwd=tmp_path,
-        env={"PYTHONPATH": str(root), "PATH": os.environ.get("PATH", "")},
-        check=True, capture_output=True, text=True,
-    )
-    folder = tmp_path / ".inspector"
-    token = (folder / "token.txt").read_text().strip()
-    assert token not in result.stdout + result.stderr
-    assert folder.stat().st_mode & 0o777 == 0o700
-    for path in folder.iterdir():
-        assert path.stat().st_mode & 0o777 == 0o600
-    entry = json.loads((folder / "bootstrap.json").read_text())[0]
-    assert entry["token_sha256"] == hashlib.sha256(token.encode()).hexdigest()
-    assert 3500 < entry["expires_at"] - time.time() <= 3600
+def test_database_url_repr_is_redacted():
+    settings = Settings(database_url="postgresql://127.0.0.1/unused")
+    assert "postgresql://" not in repr(settings)
